@@ -15,3 +15,27 @@ export function youtubeUrl(value: unknown): string | null {
     return null
   }
 }
+
+export interface YouTubeVideo {
+  /** Identifiant à 11 caractères de la vidéo. */
+  id: string
+  /** Seconde de départ, lue dans « t= » ou « start= » (« 1421 », « 23m41s »…). */
+  start: number
+}
+
+/** Vidéo à intégrer dans le lecteur de la saisie, ou null si le lien ne désigne pas une vidéo. */
+export function youtubeVideo(value: unknown): YouTubeVideo | null {
+  const href = youtubeUrl(value)
+  if (!href) return null
+  const url = new URL(href)
+  const id =
+    url.hostname === 'youtu.be'
+      ? url.pathname.split('/')[1]
+      : (url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1])
+  if (!id || !/^[\w-]{11}$/.test(id)) return null
+  const time = (url.searchParams.get('t') ?? url.searchParams.get('start') ?? '').match(
+    /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/,
+  )
+  const [hours, minutes, seconds] = (time?.slice(1) ?? []).map((part) => Number(part ?? 0))
+  return { id, start: (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0) }
+}

@@ -1,19 +1,19 @@
 <script setup lang="ts">
-// Saisie du point : bandeau de phase, consigne, terrain, panneau d'actions, outils et journal.
+// Saisie du point : score, phase et consigne, terrain, panneau d'actions, outils et journal.
+// Si le match a une vidéo, l'écran se resserre pour la laisser au-dessus (voir MatchVideoPlayer).
 import { computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import LiveField from '@/components/field/LiveField.vue'
 import ActionLog from '@/components/live/ActionLog.vue'
 import LiveActionPanel from '@/components/live/LiveActionPanel.vue'
-import ScoreBoard from '@/components/ui/ScoreBoard.vue'
-import { playerLabel } from '@/domain/eventText'
+import LiveStatus from '@/components/live/LiveStatus.vue'
 import { expectedPuller } from '@/domain/lineup'
-import { matchScore } from '@/domain/score'
 import type { Player } from '@/domain/types'
+import { youtubeVideo } from '@/domain/video'
 import { fr } from '@/i18n/fr'
 import { useDataStore } from '@/stores/dataStore'
-import { type LiveStep, useLiveMatchStore } from '@/stores/liveMatchStore'
+import { useLiveMatchStore } from '@/stores/liveMatchStore'
 import { useUiStore } from '@/stores/uiStore'
 
 const route = useRoute()
@@ -42,40 +42,13 @@ watchEffect(() => {
   router.replace({ name: 'line', params: { id: route.params.id } })
 })
 
-const score = computed(() => (live.match ? matchScore(live.match) : { us: 0, them: 0 }))
+const compact = computed(() => youtubeVideo(live.match?.video) !== null)
 const linePlayers = computed(() =>
   (live.point?.ligne ?? [])
     .map(dataStore.findPlayer)
     .filter((player): player is Player => !!player),
 )
-const carrier = computed(() =>
-  live.state?.carrier ? dataStore.findPlayer(live.state.carrier) : undefined,
-)
 const phase = computed(() => live.state?.phase ?? 'engagement')
-const banner = computed(() => {
-  if (phase.value === 'engagement')
-    return { text: fr.live.phaseEngagement(live.pointNumber), tone: 'neutral' }
-  if (phase.value === 'reprise') return { text: fr.live.phaseAttackPickup, tone: 'attack' }
-  if (phase.value === 'attaque')
-    return { text: fr.live.phaseAttackCarrier(playerLabel(carrier.value)), tone: 'attack' }
-  return { text: fr.live.phaseDefense, tone: 'defense' }
-})
-
-const INSTRUCTIONS: Record<Exclude<LiveStep, 'none'>, [string, string]> = {
-  chooseTeam: [fr.live.whoPulls, ''],
-  pullUs: [fr.live.pullUs, fr.live.pullUsHelp],
-  pullThem: [fr.live.pullThem, fr.live.pullThemHelp],
-  pickup: [fr.live.pickup, fr.live.pickupHelp],
-  pass: [fr.live.pass, fr.live.passHelp],
-  turnCause: [fr.live.turnCause, fr.live.turnCauseHelp],
-  turnDetails: [fr.live.turnDetails, fr.live.turnDetailsHelp],
-  defenseChoice: [fr.live.defenseChoice, fr.live.defenseChoiceHelp],
-  defenseDetails: [fr.live.defenseDetails, fr.live.defenseDetailsHelp],
-}
-const instruction = computed(() => {
-  if (live.goalPending) return [fr.live.goal(live.match?.equipeNom ?? ''), fr.live.goalHelp]
-  return live.step === 'none' ? ['', ''] : INSTRUCTIONS[live.step]
-})
 const canGoBack = computed(() => {
   const d = live.draft
   return (
@@ -104,18 +77,8 @@ async function undo(): Promise<void> {
 </script>
 
 <template>
-  <div v-if="live.match && live.point" class="page live">
-    <ScoreBoard
-      :our-name="live.match.equipeNom"
-      :their-name="live.match.adversaire"
-      :us="score.us"
-      :them="score.them"
-    />
-    <p class="phase" :class="banner.tone" role="status">{{ banner.text }}</p>
-    <div class="instruction">
-      <p class="lead">{{ instruction[0] }}</p>
-      <p v-if="instruction[1]" class="small muted">{{ instruction[1] }}</p>
-    </div>
+  <div v-if="live.match && live.point" class="page live" :class="{ compact }">
+    <LiveStatus :compact="compact" @undo="undo" />
     <div class="workspace">
       <LiveField
         :attack-right="live.point.attaqueDroite"
@@ -133,55 +96,23 @@ async function undo(): Promise<void> {
         :our-name="live.match.equipeNom"
         :their-name="live.match.adversaire"
         :expected-puller="expectedPuller(live.match)"
+        :compact="compact"
       />
     </div>
-    <div class="row tools">
+    <div v-if="!compact || canGoBack" class="row tools">
       <button v-if="canGoBack" type="button" class="btn" @click="live.back">
         {{ fr.live.back }}
       </button>
-      <button type="button" class="btn" @click="undo">{{ fr.live.undo }}</button>
-      <button type="button" class="btn" @click="live.toggleDirection">{{ fr.live.swap }}</button>
+      <template v-if="!compact">
+        <button type="button" class="btn" @click="undo">{{ fr.live.undo }}</button>
+        <button type="button" class="btn" @click="live.toggleDirection">{{ fr.live.swap }}</button>
+      </template>
     </div>
     <ActionLog :events="live.point.evenements" :find-player="dataStore.findPlayer" />
   </div>
 </template>
 
 <style scoped>
-.phase {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  color: #fff;
-  font: 700 1.2rem var(--font-title);
-  letter-spacing: 0.02em;
-}
-
-.phase.neutral {
-  background: var(--phase-neutral);
-}
-
-.phase.attack {
-  background: var(--phase-attack);
-}
-
-.phase.defense {
-  background: var(--phase-defense);
-}
-
-/* Hauteur fixe : le terrain ne bouge pas sous le doigt quand la consigne change. */
-.instruction {
-  min-height: 4.6em;
-}
-
-.instruction p {
-  margin: 0;
-}
-
-.lead {
-  font-weight: 700;
-  font-size: 1.15rem;
-}
-
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -192,6 +123,43 @@ async function undo(): Promise<void> {
   .workspace {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;
+  }
+
+  /* Avec la vidéo, la saisie n'a qu'une colonne de large. */
+  .compact .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Avec la vidéo, la flèche du sens d'attaque est posée sur le terrain : une ligne de gagnée. */
+.compact :deep(.live-field) {
+  position: relative;
+}
+
+.compact :deep(.attack-arrow) {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 35%);
+  color: #fff;
+  font-size: 1rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Téléphone avec vidéo : espacements resserrés pour garder TURN à l'écran. */
+@media (max-width: 899px) {
+  .compact {
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+
+  .compact .workspace {
+    gap: var(--space-2);
   }
 }
 </style>

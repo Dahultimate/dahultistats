@@ -15,9 +15,15 @@ Dahultimate, Annecy).
 7. En défense : choisissez ce qui se passe (contre, but adverse…), joueurs et endroit facultatifs.
 8. « ↶ Annuler la dernière action » corrige toute erreur, à tout moment.
 9. « Terminer le match » ouvre le rapport : rapport collectif, individuel, point par point, export PDF / image.
-10. **Exportez le fichier JSON** (bouton jaune « Exporter ») après chaque séance : seul ce fichier fait foi.
+10. Si le match a un lien YouTube, « Afficher la vidéo du match » l’ouvre au-dessus de la saisie
+    (à gauche sur ordinateur), avec −10 s, Lecture / Pause, +10 s et « Pause auto », qui arrête la
+    vidéo pendant que vous saisissez une action puis la relance.
+11. **Exportez le fichier JSON** (bouton jaune « Exporter ») après chaque séance : seul ce fichier fait foi.
 
-Aucun compte, aucun serveur : tout reste dans le navigateur et dans votre fichier. Une copie de
+Aucun compte, aucun serveur : tout reste dans le navigateur et dans votre fichier. Seule exception :
+la vidéo d’un match, chargée depuis YouTube (`youtube-nocookie.com`) quand vous choisissez de
+l’afficher ; il faut alors une connexion, et la vidéo doit être publique ou non répertoriée et
+intégrable. Une copie de
 secours est gardée dans le navigateur et proposée à l’ouverture, mais elle ne remplace pas l’export.
 
 ## Installer et lancer en local
@@ -133,6 +139,11 @@ La spécification laisse quelques points ouverts ; voici les choix retenus (les 
 - Un but ne se saisit que dans le bon en-but : nos buts et nos Callahans dans l’en-but adverse,
   les buts encaissés et les Callahans subis dans notre en-but. Un toucher ailleurs est refusé avec un
   message. « Valider sans endroit » reste possible quand le coach ne sait pas où le but a été marqué.
+- Quand le match a une vidéo, l’écran de saisie se resserre pour qu’elle tienne au-dessus sur
+  téléphone : score et phase sur une ligne, « Annuler » et « Inverser » en icônes, flèche du sens
+  d’attaque posée sur le terrain, TURN dans la grille des joueurs. Le lecteur reste ouvert entre
+  les points (sélection de la ligne comprise) ; sa position est retrouvée si l’on quitte la saisie
+  puis y revient pendant la séance. La vidéo démarre à la seconde indiquée dans le lien (`t=`).
 
 **Statistiques**
 

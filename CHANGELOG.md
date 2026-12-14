@@ -2,6 +2,9 @@
 
 ## Non publié
 
+- Saisie : la vidéo YouTube du match s’affiche au-dessus de la saisie (à gauche sur ordinateur),
+  chargée seulement à la demande, avec −10 s, Lecture / Pause, +10 s, « Pause auto » pendant la
+  saisie d’une action, et « Masquer ». L’écran de saisie se resserre quand le match a une vidéo.
 - Export : le fichier reprend le nom du fichier importé, suivi de la date et de l’heure
   (`nom.AAAAMMJJ.HHMM.json`) ; le nom est gardé dans la copie de secours.
 - Matchs : lien facultatif vers la vidéo YouTube, saisi à la création ou depuis la page du match ;

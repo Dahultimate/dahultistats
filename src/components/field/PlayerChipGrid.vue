@@ -30,7 +30,7 @@ const groups = computed(() => {
 
 <template>
   <div class="chip-groups" role="group" :aria-label="label">
-    <div v-for="group in groups" :key="group.title" class="chip-group">
+    <div v-for="(group, index) in groups" :key="group.title" class="chip-group">
       <h3 v-if="group.title" class="group-title">{{ group.title }}</h3>
       <div class="chips">
         <PlayerChip
@@ -42,6 +42,8 @@ const groups = computed(() => {
           :subtitle="subtitles?.[player.id]"
           @toggle="emit('toggle', $event)"
         />
+        <!-- Bouton ajouté après les puces (TURN en mode compact). -->
+        <slot v-if="index === groups.length - 1" />
       </div>
     </div>
   </div>

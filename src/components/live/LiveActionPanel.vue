@@ -15,6 +15,8 @@ const props = defineProps<{
   ourName: string
   theirName: string
   expectedPuller: Side | null
+  /** TURN dans la grille des joueurs, pour laisser la place à la vidéo. */
+  compact?: boolean
 }>()
 
 const live = useLiveMatchStore()
@@ -69,7 +71,16 @@ const pullChoices = computed(() => [
       :disabled-ids="disabledIds"
       :label="fr.live.players"
       @toggle="live.selectPlayer"
-    />
+    >
+      <button
+        v-if="compact && live.step === 'pass'"
+        type="button"
+        class="btn btn-danger turn turn-cell"
+        @click="live.startTurn"
+      >
+        {{ fr.live.turn }}
+      </button>
+    </PlayerChipGrid>
 
     <button
       v-if="live.step === 'pullUs' || live.step === 'pullThem'"
@@ -81,7 +92,7 @@ const pullChoices = computed(() => [
     </button>
 
     <button
-      v-if="live.step === 'pass'"
+      v-if="!compact && live.step === 'pass'"
       type="button"
       class="btn btn-big btn-danger turn"
       @click="live.startTurn"
@@ -147,6 +158,17 @@ const pullChoices = computed(() => [
 .turn {
   font-size: 1.3rem;
   letter-spacing: 0.08em;
+}
+
+.turn-cell {
+  min-height: 56px;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .turn-cell {
+    grid-column: 1 / -1;
+  }
 }
 
 .causes {

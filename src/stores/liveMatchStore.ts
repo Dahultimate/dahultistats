@@ -109,6 +109,16 @@ export const useLiveMatchStore = defineStore('liveMatch', () => {
     if (draft.spot && draft.spot !== 'brick') return draft.spot
     return step.value === 'pickup' ? (state.value?.pickupPosition ?? null) : null
   })
+  /** Le coach a commencé une action sans l'avoir terminée (pour la pause auto de la vidéo). */
+  const entryInProgress = computed(
+    () =>
+      draft.pullTeam !== null ||
+      draft.turnMode ||
+      draft.defCause !== null ||
+      draft.spot !== null ||
+      draft.player !== null ||
+      draft.players.length > 0,
+  )
   const goalPending = computed(() => step.value === 'pass' && isOpponentEndzone(selectedSpot.value))
   /** Circuit de passes de la dernière possession, avec « #7 Léa » à chaque réception. */
   const trail = computed(() =>
@@ -199,6 +209,7 @@ export const useLiveMatchStore = defineStore('liveMatch', () => {
     spotExpected,
     selectedSpot,
     goalPending,
+    entryInProgress,
     opponentPassesThisPoint,
     trail,
     open,
