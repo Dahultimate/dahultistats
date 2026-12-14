@@ -89,6 +89,9 @@ que les fichiers exportés par l’ancienne version se relisent sans perte.
   (gauche) à 1 (droite). Un pull sorti du terrain porte `"brick": true` et pas de position.
 - Les fichiers plus anciens enregistraient une zone (`"zone": "M2-C"`) : à l’import, elle est
   convertie en position au centre de la zone, et le champ `zone` est conservé tel quel.
+- Un match peut porter un champ facultatif `video` : le lien de sa vidéo YouTube. Seul un lien
+  `youtube.com` ou `youtu.be` est enregistré et affiché (page du match, statistiques globales,
+  fiche joueur) ; un autre lien venu d’un fichier importé est conservé mais jamais affiché.
 - L’export écrit `stats-ultimate-AAAA-MM-JJ.json`, indenté de 2 espaces, avec le champ `exporteLe`.
 
 ## Organisation du code

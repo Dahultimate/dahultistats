@@ -116,6 +116,8 @@ export interface Match {
   evenement: string
   type: MatchType
   termine: boolean
+  /** Lien facultatif vers la vidéo YouTube du match. */
+  video?: string
   points: Point[]
 }
 

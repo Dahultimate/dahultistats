@@ -423,6 +423,19 @@ export const fr = {
     playerLegend:
       '→ de lui vers son partenaire, ← l’inverse. Buts : marqués par l’un sur une passe décisive de l’autre. Drops : passe de l’un lâchée par l’autre. Pts : points joués ensemble ; Diff. : points gagnés − perdus ensemble.',
   },
+  video: {
+    label: 'Vidéo YouTube (facultatif)',
+    placeholder: 'https://youtu.be/…',
+    hint: 'Laissez vide pour ne pas lier de vidéo.',
+    invalid: 'Ce lien n’est pas une vidéo YouTube : collez le lien youtube.com ou youtu.be.',
+    watch: '▶ Voir la vidéo du match',
+    newTab: '(nouvel onglet)',
+    add: 'Ajouter une vidéo',
+    edit: 'Modifier la vidéo',
+    saved: 'Vidéo enregistrée.',
+    removed: 'Vidéo retirée.',
+    listTitle: 'Vidéos des matchs',
+  },
   history: {
     empty: 'Aucun match pour l’instant.',
     result: { V: 'V', D: 'D', N: 'N', en_cours: 'En cours' },

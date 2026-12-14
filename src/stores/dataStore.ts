@@ -25,7 +25,7 @@ export type PlayerInput = Pick<Player, 'prenom' | 'nom' | 'numero' | 'poste'>
 export type TeamInput = Pick<Team, 'nom' | 'joueurs'>
 export type MatchInput = Pick<
   Match,
-  'date' | 'equipeId' | 'adversaire' | 'evenement' | 'terrain' | 'type'
+  'date' | 'equipeId' | 'adversaire' | 'evenement' | 'terrain' | 'type' | 'video'
 >
 
 export const useDataStore = defineStore('data', () => {
@@ -214,6 +214,15 @@ export const useDataStore = defineStore('data', () => {
     touch()
   }
 
+  /** Lien déjà vérifié par youtubeUrl ; null retire la vidéo du match. */
+  function setMatchVideo(id: string, video: string | null): void {
+    const match = findMatch(id)
+    if (!match) return
+    if (video) match.video = video
+    else delete match.video
+    touch()
+  }
+
   function setMatchFinished(id: string, finished: boolean): void {
     const match = findMatch(id)
     if (!match) return
@@ -254,5 +263,6 @@ export const useDataStore = defineStore('data', () => {
     createMatch,
     deleteMatch,
     setMatchFinished,
+    setMatchVideo,
   }
 })

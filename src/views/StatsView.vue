@@ -6,6 +6,7 @@ import ExportButton from '@/components/export/ExportButton.vue'
 import ExportDialog from '@/components/export/ExportDialog.vue'
 import GlobalReport from '@/components/reports/GlobalReport.vue'
 import FiltersPanel from '@/components/ui/FiltersPanel.vue'
+import MatchVideoLinks from '@/components/ui/MatchVideoLinks.vue'
 import { describeFilters } from '@/domain/export/describeFilters'
 import { globalReportFileName } from '@/domain/export/fileName'
 import { eventNames, filterMatches } from '@/domain/filters'
@@ -46,6 +47,7 @@ function describeExport() {
     <div class="row">
       <ExportButton @click="exportOpen = true" />
     </div>
+    <MatchVideoLinks :matches="selected" />
     <GlobalReport
       v-model:heatmap-key="heatmapKey"
       :report="report"

@@ -7,6 +7,7 @@ import { FIELD_TYPE_LABELS, FIELD_TYPES, MATCH_TYPE_LABELS, MATCH_TYPES } from '
 import { eventNames } from '@/domain/filters'
 import { toIsoDate } from '@/domain/format'
 import type { FieldType, MatchType } from '@/domain/types'
+import { youtubeUrl } from '@/domain/video'
 import { fr } from '@/i18n/fr'
 import { useDataStore } from '@/stores/dataStore'
 
@@ -20,6 +21,7 @@ const form = reactive({
   evenement: '',
   terrain: 'outdoor' as FieldType,
   type: 'competition' as MatchType,
+  video: '',
 })
 const error = ref('')
 const suggestions = eventNames(dataStore.matches)
@@ -32,10 +34,16 @@ function start(): void {
     error.value = fr.newMatch.allRequired
     return
   }
+  const video = youtubeUrl(form.video)
+  if (form.video.trim() && !video) {
+    error.value = fr.video.invalid
+    return
+  }
   const match = dataStore.createMatch({
     ...form,
     adversaire: form.adversaire.trim(),
     evenement: form.evenement.trim(),
+    video: video ?? undefined,
   })
   router.push({ name: 'line', params: { id: match.id } })
 }
@@ -87,6 +95,17 @@ function start(): void {
         :options="fieldOptions"
       />
       <SegmentedControl v-model="form.type" :label="fr.newMatch.matchType" :options="typeOptions" />
+      <label class="form-field">
+        <span>{{ fr.video.label }}</span>
+        <input
+          v-model="form.video"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          :placeholder="fr.video.placeholder"
+        />
+        <span class="small muted">{{ fr.video.hint }}</span>
+      </label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button type="submit" class="btn btn-primary btn-big">{{ fr.newMatch.start }}</button>
     </section>

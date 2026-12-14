@@ -7,6 +7,7 @@ import ExportDialog from '@/components/export/ExportDialog.vue'
 import CollectiveReport from '@/components/reports/CollectiveReport.vue'
 import IndividualReport from '@/components/reports/IndividualReport.vue'
 import PointByPoint from '@/components/reports/PointByPoint.vue'
+import MatchVideo from '@/components/ui/MatchVideo.vue'
 import ScoreBoard from '@/components/ui/ScoreBoard.vue'
 import { FIELD_TYPE_LABELS, MATCH_TYPE_LABELS } from '@/domain/constants'
 import { type MatchReportContent, matchReportFileName } from '@/domain/export/fileName'
@@ -104,6 +105,7 @@ async function remove(): Promise<void> {
         :them="report.score.them"
       />
       <p class="muted">{{ details }}</p>
+      <MatchVideo :match="match" />
       <div class="row">
         <span class="badge" :class="match.termine ? 'badge-success' : 'badge-warning'">
           {{ match.termine ? fr.match.finished : fr.match.inProgress }}
