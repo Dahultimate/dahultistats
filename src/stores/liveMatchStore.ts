@@ -10,6 +10,7 @@ import { currentPoint, lastPuller } from '@/domain/lineup'
 import {
   appendEvent,
   derivePointState,
+  isOpponentPass,
   type PointState,
   removeLastEvent,
 } from '@/domain/pointState'
@@ -128,7 +129,7 @@ export const useLiveMatchStore = defineStore('liveMatch', () => {
     })),
   )
   const opponentPassesThisPoint = computed(
-    () => point.value?.evenements.filter((event) => event.t === 'passeAdv').length ?? 0,
+    () => point.value?.evenements.filter(isOpponentPass).length ?? 0,
   )
 
   function open(id: string): void {

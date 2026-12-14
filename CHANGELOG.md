@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Saisie et statistiques : un « Break (sans but) » compte aussi comme une passe adverse (compteur
+  du point et total des passes adverses), y compris dans les matchs déjà saisis.
 - Saisie : la vidéo YouTube du match s’affiche au-dessus de la saisie (à gauche sur ordinateur),
   chargée seulement à la demande, avec −10 s, Lecture / Pause, +10 s, « Pause auto » pendant la
   saisie d’une action, et « Masquer ». L’écran de saisie se resserre quand le match a une vidéo.

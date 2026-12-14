@@ -4,6 +4,7 @@ import {
   appendEvent,
   derivePointState,
   INITIAL_POINT_STATE,
+  isOpponentPass,
   pullingSide,
   removeLastEvent,
 } from '@/domain/pointState'
@@ -103,6 +104,10 @@ describe('derivePointState : transitions de la section 6', () => {
     }
     expect(derivePointState([...toDefense, breakWithoutGoal]).phase).toBe('defense')
     expect(derivePointState([...toDefense, { t: 'passeAdv' }]).phase).toBe('defense')
+    // Le break est une passe adverse réussie : il compte dans le compteur des passes adverses.
+    expect(isOpponentPass(breakWithoutGoal)).toBe(true)
+    expect(isOpponentPass({ t: 'passeAdv' })).toBe(true)
+    expect(isOpponentPass({ t: 'def', cause: 'marquage', joueurs: [] })).toBe(false)
   })
 
   it.each(['marquage', 'break', 'communication', 'positionnement', 'autre_but'] as const)(

@@ -164,7 +164,8 @@ describe('statistiques de l’équipe', () => {
     expect(team).toMatchObject({ ourPulls: 2, ourBricks: 1, theirPulls: 4, theirBricks: 0 })
     expect(zonesOf(team.ourPullSpots)).toEqual(['A-C'])
     expect(zonesOf(team.theirPullSpots)).toEqual(['D-C', 'D-R', 'M1-C', 'M1-C'])
-    expect(team.opponentPasses).toBe(2)
+    // Deux passes adverses comptées, plus le break sans but : une passe adverse aussi.
+    expect(team.opponentPasses).toBe(3)
   })
 
   it('les points en cours ne comptent pas comme points joués', () => {

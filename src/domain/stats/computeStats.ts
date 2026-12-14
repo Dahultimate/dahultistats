@@ -7,7 +7,13 @@ import {
   isRecoveryCause,
   THROW_TURN_CAUSES,
 } from '../constants'
-import { INITIAL_POINT_STATE, nextPointState, type PointState, pullingSide } from '../pointState'
+import {
+  INITIAL_POINT_STATE,
+  isOpponentPass,
+  nextPointState,
+  type PointState,
+  pullingSide,
+} from '../pointState'
 import { matchResult, matchScore } from '../score'
 import type {
   DefenseEvent,
@@ -103,6 +109,7 @@ function accumulatePointResult(acc: Accumulator, point: Point): void {
 }
 
 function accumulateEvent(acc: Accumulator, event: MatchEvent, before: PointState): void {
+  if (isOpponentPass(event)) acc.team.opponentPasses++
   switch (event.t) {
     case 'pull':
       return accumulatePull(acc, event)
@@ -129,7 +136,6 @@ function accumulateEvent(acc: Accumulator, event: MatchEvent, before: PointState
     case 'def':
       return accumulateDefense(acc, event)
     case 'passeAdv':
-      acc.team.opponentPasses++
       return
   }
 }

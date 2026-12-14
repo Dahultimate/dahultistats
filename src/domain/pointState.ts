@@ -91,6 +91,11 @@ export function nextPointState(state: PointState, event: MatchEvent): PointState
   }
 }
 
+/** Passe adverse réussie : une passe comptée, ou un break sans but (le break est une passe). */
+export function isOpponentPass(event: MatchEvent): boolean {
+  return event.t === 'passeAdv' || (event.t === 'def' && event.cause === 'break_sans_but')
+}
+
 export function derivePointState(events: readonly MatchEvent[]): PointState {
   return events.reduce(nextPointState, INITIAL_POINT_STATE)
 }
