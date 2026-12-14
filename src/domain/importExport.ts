@@ -160,8 +160,16 @@ export function serializeAppData(data: AppData, now: Date): string {
   return JSON.stringify(ordered, null, 2)
 }
 
-export function exportFileName(now: Date): string {
-  return `stats-ultimate-${toIsoDate(now)}.json`
+/**
+ * Fichier importé « nom.json » → « nom.AAAAMMJJ.HHMM.json » (heure locale), sans empiler les dates
+ * d'un fichier déjà exporté ; sans fichier d'origine → « stats-ultimate-AAAA-MM-JJ.json ».
+ */
+export function exportFileName(now: Date, sourceName?: string | null): string {
+  if (!sourceName) return `stats-ultimate-${toIsoDate(now)}.json`
+  const base = sourceName.replace(/\.json$/i, '').replace(/\.\d{8}\.\d{4}$/, '')
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const time = `${pad(now.getHours())}${pad(now.getMinutes())}`
+  return `${base}.${toIsoDate(now).replaceAll('-', '')}.${time}.json`
 }
 
 export function createEmptyData(): AppData {

@@ -166,6 +166,20 @@ describe('export', () => {
     expect(exportFileName(new Date(2026, 10, 14, 20))).toBe('stats-ultimate-2026-11-14.json')
   })
 
+  it('nom du fichier importé, suivi de la date et de l’heure locales', () => {
+    const now = new Date(2026, 11, 14, 15, 7)
+    expect(exportFileName(now, '2026-2027-INDOOR-EQUIPE1.json')).toBe(
+      '2026-2027-INDOOR-EQUIPE1.20261214.1507.json',
+    )
+    // Un fichier déjà exporté garde son nom d'origine : les dates ne s'empilent pas.
+    expect(exportFileName(now, '2026-2027-INDOOR-EQUIPE1.20261201.0905.json')).toBe(
+      '2026-2027-INDOOR-EQUIPE1.20261214.1507.json',
+    )
+    expect(exportFileName(new Date(2027, 0, 3, 9, 5), 'Saison.JSON')).toBe(
+      'Saison.20270103.0905.json',
+    )
+  })
+
   it('identifiants : préfixe, « _ » et base 36', () => {
     expect(generateId('j')).toMatch(/^j_[0-9a-z]{9}$/)
     expect(generateId('m', () => 0.5)).toBe('m_iiiiiiiii')

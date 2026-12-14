@@ -31,6 +31,8 @@ export type MatchInput = Pick<
 export const useDataStore = defineStore('data', () => {
   const data = ref<AppData | null>(null)
   const dirty = ref(false)
+  /** Nom du fichier importé ; null pour un collage, un fichier vide ou les données d'exemple. */
+  const fileName = ref<string | null>(null)
 
   const players = computed(() => data.value?.joueurs ?? [])
   const activePlayers = computed(() => players.value.filter((player) => player.actif))
@@ -51,9 +53,13 @@ export const useDataStore = defineStore('data', () => {
     return matches.value.find((match) => match.id === id)
   }
 
-  function load(newData: AppData, options: { dirty?: boolean } = {}): void {
+  function load(
+    newData: AppData,
+    options: { dirty?: boolean; fileName?: string | null } = {},
+  ): void {
     data.value = newData
     dirty.value = options.dirty ?? false
+    fileName.value = options.fileName ?? null
   }
 
   function unload(): void {
@@ -64,12 +70,15 @@ export const useDataStore = defineStore('data', () => {
   /** À appeler après chaque modification des données. */
   function touch(): void {
     dirty.value = true
-    if (data.value) saveBackup(data.value)
+    if (data.value) saveBackup(data.value, fileName.value)
   }
 
   function serialize(now = new Date()): { fileName: string; text: string } {
     if (!data.value) throw new Error('Aucune donnée chargée')
-    return { fileName: exportFileName(now), text: serializeAppData(data.value, now) }
+    return {
+      fileName: exportFileName(now, fileName.value),
+      text: serializeAppData(data.value, now),
+    }
   }
 
   function markExported(): void {
@@ -94,9 +103,9 @@ export const useDataStore = defineStore('data', () => {
     return copied
   }
 
-  function importText(text: string): ImportResult {
+  function importText(text: string, name: string | null = null): ImportResult {
     const result = parseAppData(text)
-    if (result.ok) load(result.data)
+    if (result.ok) load(result.data, { fileName: name })
     return result
   }
 
@@ -104,7 +113,7 @@ export const useDataStore = defineStore('data', () => {
     file: File,
   ): Promise<ImportResult | { ok: false; error: 'read_error' }> {
     try {
-      return importText(await readFileAsText(file))
+      return importText(await readFileAsText(file), file.name)
     } catch {
       return { ok: false, error: 'read_error' }
     }
@@ -125,9 +134,10 @@ export const useDataStore = defineStore('data', () => {
 
   /** Restaure la copie de secours : les données sont marquées « Non exporté ». */
   function restoreBackup(): boolean {
-    const data = normalizeAppData(loadBackup()?.data)
+    const backup = loadBackup()
+    const data = normalizeAppData(backup?.data)
     if (!data) return false
-    load(data, { dirty: true })
+    load(data, { dirty: true, fileName: backup?.fileName })
     return true
   }
 

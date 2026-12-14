@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Export : le fichier reprend le nom du fichier importé, suivi de la date et de l’heure
+  (`nom.AAAAMMJJ.HHMM.json`) ; le nom est gardé dans la copie de secours.
 - Matchs : lien facultatif vers la vidéo YouTube, saisi à la création ou depuis la page du match ;
   affiché sur la page du match, dans les statistiques globales et sur la fiche joueur.
 - Saisie : un but encaissé, un Callahan ou un Callahan subi ne peut plus être placé hors de l’en-but

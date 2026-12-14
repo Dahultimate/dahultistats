@@ -92,7 +92,11 @@ que les fichiers exportés par l’ancienne version se relisent sans perte.
 - Un match peut porter un champ facultatif `video` : le lien de sa vidéo YouTube. Seul un lien
   `youtube.com` ou `youtu.be` est enregistré et affiché (page du match, statistiques globales,
   fiche joueur) ; un autre lien venu d’un fichier importé est conservé mais jamais affiché.
-- L’export écrit `stats-ultimate-AAAA-MM-JJ.json`, indenté de 2 espaces, avec le champ `exporteLe`.
+- L’export reprend le nom du fichier importé, suivi de la date et de l’heure locales
+  (`2026-2027-INDOOR-EQUIPE1.json` → `2026-2027-INDOOR-EQUIPE1.20261214.1507.json`) ; un fichier déjà
+  exporté garde son nom d’origine, sans empiler les dates. Sans fichier importé (collage, fichier vide,
+  données d’exemple), l’export s’appelle `stats-ultimate-AAAA-MM-JJ.json`. Il est indenté de 2 espaces,
+  avec le champ `exporteLe`.
 
 ## Organisation du code
 
